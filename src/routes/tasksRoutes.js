@@ -6,7 +6,12 @@ import { TaskModel } from "../models/Task.js"
 // http://localhost:5000/tasks/get-all
 router.get("/get-all", async (request, response) => {
   try {
-    let tasksFromDb = await TaskModel.find({})
+    const now = new Date()
+    let tasksFromDb = await TaskModel.find({
+      deadline: {
+        $gte: now
+      }
+    })
 
     return response.json(tasksFromDb)
   } catch (error) {
@@ -16,8 +21,8 @@ router.get("/get-all", async (request, response) => {
 
 router.post("/add-task", async (request, response) => {
   try {
-    const { title, notes } = request.body
-    const newTask = await TaskModel.create({ title, notes })
+    const { title, notes, deadline } = request.body
+    const newTask = await TaskModel.create({ title, notes, deadline })
     return response.json(newTask)
   } catch (error) {
     return response.json({})
